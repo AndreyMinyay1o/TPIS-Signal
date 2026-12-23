@@ -49,3 +49,10 @@ class Support(unittest.TestCase):
             export_json(target,{'status':object()})
         self.assertEqual(target.read_bytes(),previous)
         self.assertEqual(list(self.folder.iterdir()),[target])
+
+    def test_command_line(self):
+        import sys, json, subprocess
+        subprocess.run([sys.executable, str(ROOT/'signal_lab.py'), '--min-group','5',
+                        '--out', str(self.folder)],check=True,capture_output=True)
+        data = json.loads((self.folder/'run-1.json').read_text(encoding='utf-8'))
+        self.assertEqual((data['parameters']['min_group'],data['groups']),(5,[]))

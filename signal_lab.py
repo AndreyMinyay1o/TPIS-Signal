@@ -126,6 +126,7 @@ def export_json(path, data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('csv',nargs='?',type=Path,default=ROOT/'data/demo.csv')
+    parser.add_argument('--min-group',type=int,default=3)
     parser.add_argument('--window',type=int,default=120)
     parser.add_argument('--threshold',type=int,default=2)
     parser.add_argument('--eps',type=float,default=.2)
