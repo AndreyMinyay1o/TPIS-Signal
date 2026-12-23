@@ -44,7 +44,8 @@ def read_posts(path):
     return sorted(posts), rejected
 
 def analyse(posts, window=120, threshold=2, eps=0.2, min_group=3):
-    if min_group < 3 or window < 0 or threshold < 1 or not 0 < eps <= 1:
+    if (not isinstance(window,int) or window < 0 or threshold < 1
+            or not isinstance(min_group,int) or min_group < 3 or not 0 < eps <= 1):
         raise ValueError('Некорректные параметры')
     by_cluster, evidence = defaultdict(list), defaultdict(dict)
     labels = []

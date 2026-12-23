@@ -29,3 +29,13 @@ class Support(unittest.TestCase):
             read_posts(f)
         f.write_text('post_id,account,ts,text\nA,B,2026-10-01T10:00Z,one,two\n',encoding='utf-8')
         self.assertEqual(read_posts(f)[1],[[2,'лишнее поле']])
+
+    def test_group_limit(self):
+        self.assertEqual(analyse(self.posts,min_group=5)['groups'],[])
+        self.assertEqual(len(analyse(self.posts,min_group=4)['groups']),1)
+        with self.assertRaises(ValueError):
+            analyse(self.posts,min_group=2)
+
+    def test_window_integer(self):
+        with self.assertRaises(ValueError):
+            analyse(self.posts,window=120.5)
