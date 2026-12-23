@@ -17,7 +17,12 @@ def read_posts(path):
         reader = csv.DictReader(f, strict=True)
         if not {'post_id', 'account', 'ts', 'text'} <= set(reader.fieldnames or []):
             raise ValueError('Ожидаются post_id, account, ts, text')
+        if len(set(reader.fieldnames)) != len(reader.fieldnames):
+            raise ValueError('Повторяющийся заголовок CSV')
         for n, row in enumerate(reader, 2):
+            if None in row:
+                rejected.append([n,'лишнее поле'])
+                continue
             try:
                 pid, who, ts, body = [(row[k] or '').strip()
                                       for k in ('post_id','account','ts','text')]
