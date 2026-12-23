@@ -1,0 +1,73 @@
+Project Signal {
+  database_type: 'PostgreSQL'
+}
+Table runs {
+  id bigint [pk, increment]
+  created_at timestamptz [not null, default: `current_timestamp`]
+  parameters jsonb [not null]
+  rejected jsonb [not null]
+}
+Table posts {
+  run_id bigint [not null, ref: > runs.id]
+  post_id text [not null]
+  account text [not null]
+  ts timestamptz [not null]
+  body text [not null]
+  cluster integer [not null]
+  indexes {
+    (run_id, post_id) [pk]
+    (run_id, cluster, ts)
+  }
+}
+Table pairs {
+  run_id bigint [not null, ref: > runs.id]
+  a text [not null]
+  b text [not null]
+  weight integer [not null]
+  retained boolean [not null]
+  indexes {
+    (run_id, a, b) [pk]
+  }
+}
+Table matches {
+  run_id bigint [not null]
+  a text [not null]
+  b text [not null]
+  cluster integer [not null]
+  post_a text [not null]
+  post_b text [not null]
+  lag "double precision" [not null]
+  indexes {
+    (run_id, a, b, cluster) [pk]
+  }
+}
+Table groups_found {
+  run_id bigint [not null,ref: > runs.id]
+  group_id integer [not null]
+  density "double precision" [not null]
+  indexes {
+    (run_id, group_id) [pk]
+  }
+}
+Table members {
+  run_id bigint [not null]
+  group_id integer [not null]
+  account text [not null]
+  indexes {
+    (run_id, account) [pk]
+  }
+}
+Table reviews {
+  id bigint [pk, increment]
+  run_id bigint [not null]
+  group_id integer [not null]
+  reviewer text [not null]
+  decision text [not null]
+  reason text [not null]
+  created_at timestamptz [not null,default: `current_timestamp`]
+}
+Ref: matches.(run_id, a, b) > pairs.(run_id, a, b)
+Ref: matches.(run_id, post_a) > posts.(run_id, post_id)
+Ref: matches.(run_id, post_b) > posts.(run_id, post_id)
+Ref: members.(run_id, group_id) > groups_found.(run_id, group_id)
+Ref: reviews.(run_id, group_id) > groups_found.(run_id, group_id)

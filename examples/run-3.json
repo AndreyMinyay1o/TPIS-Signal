@@ -3,7 +3,8 @@
     "window": 180,
     "threshold": 2,
     "eps": 0.2,
-    "min_samples": 2
+    "min_samples": 2,
+    "min_group": 3
   },
   "accepted": 18,
   "clusters": 4,
