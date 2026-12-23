@@ -21,3 +21,11 @@ class Support(unittest.TestCase):
         self.assertEqual([(e.post_a,e.post_b,e.lag) for e in rows],
                          [('P02','P04',85),('P06','P08',120),('P10','P12',110)])
         self.assertEqual(reader.find(rid+1,'B','D'),[])
+
+    def test_csv_shape(self):
+        f = self.folder/'demo.csv'
+        f.write_text('post_id,account,ts,text,text\n',encoding='utf-8')
+        with self.assertRaises(ValueError):
+            read_posts(f)
+        f.write_text('post_id,account,ts,text\nA,B,2026-10-01T10:00Z,one,two\n',encoding='utf-8')
+        self.assertEqual(read_posts(f)[1],[[2,'лишнее поле']])
