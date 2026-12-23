@@ -39,3 +39,13 @@ class Support(unittest.TestCase):
     def test_window_integer(self):
         with self.assertRaises(ValueError):
             analyse(self.posts,window=120.5)
+
+    def test_safe_export(self):
+        from signal_lab import export_json
+        target = self.folder/'out.json'
+        export_json(target,{'status':1})
+        previous = target.read_bytes()
+        with self.assertRaises(TypeError):
+            export_json(target,{'status':object()})
+        self.assertEqual(target.read_bytes(),previous)
+        self.assertEqual(list(self.folder.iterdir()),[target])
