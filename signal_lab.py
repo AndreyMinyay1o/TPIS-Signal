@@ -1,5 +1,6 @@
 """ИС «Сигнал». Локальная обработка CSV без запросов к платформам."""
 import argparse
+from tempfile import NamedTemporaryFile
 import csv
 import json
 import sqlite3
@@ -112,6 +113,16 @@ def save(db,posts,result):
             db.executemany('INSERT INTO members VALUES (?,?,?)',[(rid,i,a) for a in g['members']])
     return rid
 
+def export_json(path, data):
+    """Файл назначения заменяется только после завершения сериализации."""
+    with NamedTemporaryFile(dir=path.parent,delete=False) as f:
+        temp = Path(f.name)
+    try:
+        temp.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('csv',nargs='?',type=Path,default=ROOT/'data/demo.csv')
@@ -133,7 +144,7 @@ def main():
         db.close()
     result['run_id'] = rid
     path = args.out/f'run-{rid}.json'
-    path.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+    export_json(path,result)
     print(path, 'Принято',len(posts),'Отклонено',len(rejected),'Группы',result['groups'])
 
 if __name__ == '__main__':
