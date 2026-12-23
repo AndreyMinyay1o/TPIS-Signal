@@ -43,8 +43,9 @@ def read_posts(path):
                 rejected.append([n,str(exc)])
     return sorted(posts), rejected
 
-def analyse(posts, window=120, threshold=2, eps=0.2):
-    if window < 0 or threshold < 1 or not 0 < eps <= 1:
+def analyse(posts, window=120, threshold=2, eps=0.2, min_group=3):
+    if (not isinstance(window,int) or window < 0 or threshold < 1
+            or not isinstance(min_group,int) or min_group < 3 or not 0 < eps <= 1):
         raise ValueError('Некорректные параметры')
     by_cluster, evidence = defaultdict(list), defaultdict(dict)
     labels = []
@@ -88,9 +89,9 @@ def analyse(posts, window=120, threshold=2, eps=0.2):
                 stack.extend(adj[a] & unseen)
         n = len(component)
         m = sum(len(adj[v]) for v in component)//2
-        if n >= 3:
+        if n >= min_group:
             groups.append(dict(members=sorted(component),edges=m,density=2*m/(n*(n-1))))
-    return dict(parameters=dict(window=window,threshold=threshold,eps=eps,min_samples=2),
+    return dict(parameters=dict(window=window,threshold=threshold,eps=eps,min_samples=2,min_group=min_group),
                 accepted=len(posts),clusters=len(by_cluster),noise=labels.count(-1),
                 labels=labels,pairs=pairs,groups=groups)
 
@@ -122,7 +123,7 @@ def main():
     posts,rejected = read_posts(args.csv)
     if not posts:
         parser.error('Нет пригодных записей. '+str(rejected))
-    result = analyse(posts,args.window,args.threshold,args.eps)
+    result = analyse(posts,args.window,args.threshold,args.eps,args.min_group)
     result['rejected'] = rejected
     args.out.mkdir(exist_ok=True,parents=True)
     db = sqlite3.connect(args.out/'signal.sqlite')
